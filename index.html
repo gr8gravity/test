@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Board Quiz" />
+  <title>Board Exam Terminology Quiz</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       Supports automatic system Light/Dark mode + manual override
+    ========================================================================= */
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --correct-solid: #059669;
+
+      --wrong-bg: #fef2f2;
+      --wrong-border: #ef4444;
+      --wrong-text: #991b1b;
+      --wrong-solid: #dc2626;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 9999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-subtle: #1a2540;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #24324d;
+      --border-strong: #334669;
+
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-text: #93c5fd;
+
+      --correct-bg: rgba(16, 185, 129, 0.14);
+      --correct-border: #10b981;
+      --correct-text: #6ee7b7;
+      --correct-solid: #10b981;
+
+      --wrong-bg: rgba(239, 68, 68, 0.14);
+      --wrong-border: #ef4444;
+      --wrong-text: #fca5a5;
+      --wrong-solid: #ef4444;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* =========================================================================
+       RESET & SAFARI iOS POLISH
+    ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+      display: flex;
+      justify-content: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    /* =========================================================================
+       LAYOUT CONTAINER
+    ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =========================================================================
+       TOP HEADER & CONTROLS
+    ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      min-height: 36px;
+    }
+
+    .toggle-chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .toggle-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: background 0.15s ease;
+    }
+
+    .toggle-chip[aria-pressed="true"] .toggle-dot {
+      background: var(--accent);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* =========================================================================
+       SUBJECT FILTER PILLS
+    ========================================================================= */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      min-height: 38px;
+    }
+
+    .filter-pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* =========================================================================
+       PROGRESS & STATS BAR
+    ========================================================================= */
+    .stats-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stats-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .score-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================================
+       QUESTION CARD
+    ========================================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 520px) {
+      .card {
+        padding: 26px 24px;
+      }
+    }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .subject-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .drill-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--wrong-text);
+      background: var(--wrong-bg);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 650;
+      line-height: 1.45;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    /* =========================================================================
+       CHOICE BUTTONS
+    ========================================================================= */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-align: left;
+      padding: 14px 15px;
+      min-height: 58px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-size: 15.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .choice-letter {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .choice-label {
+      flex: 1;
+    }
+
+    .choice-status {
+      flex: 0 0 auto;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Correct State */
+    .choice-btn.is-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+    }
+
+    .choice-btn.is-correct .choice-letter {
+      background: var(--correct-solid);
+      border-color: var(--correct-solid);
+      color: #ffffff;
+    }
+
+    /* Wrong State */
+    .choice-btn.is-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      opacity: 0.88;
+      cursor: not-allowed;
+    }
+
+    .choice-btn.is-wrong .choice-letter {
+      background: var(--wrong-solid);
+      border-color: var(--wrong-solid);
+      color: #ffffff;
+    }
+
+    /* Subtle pulse hint for the correct choice after a wrong click */
+    .choice-btn.hint-correct {
+      border-color: var(--correct-border);
+      border-style: dashed;
+    }
+
+    .hint-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--correct-solid);
+      text-align: center;
+      margin-top: -6px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* =========================================================================
+       RATIONALIZATION CARD
+    ========================================================================= */
+    .rationale-card {
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rationale-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .rationale-correct-box {
+      background: var(--correct-bg);
+      border: 1px solid var(--correct-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: var(--correct-text);
+    }
+
+    .rationale-correct-header {
+      font-weight: 750;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rationale-body {
+      font-size: 14px;
+      line-height: 1.48;
+      margin: 0;
+    }
+
+    .wrong-list-heading {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0 0 8px 0;
+    }
+
+    .wrong-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .wrong-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--wrong-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13.8px;
+      line-height: 1.45;
+    }
+
+    .wrong-item-header {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .wrong-item-letter {
+      color: var(--wrong-solid);
+      margin-right: 4px;
+    }
+
+    .wrong-item-desc {
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      min-height: 50px;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.985);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 48px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* =========================================================================
+       COMPLETION SUMMARY SCREEN
+    ========================================================================= */
+    .summary-view {
+      text-align: center;
+      padding: 12px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .summary-score-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 4px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .summary-pct {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent-text);
+      line-height: 1.1;
+    }
+
+    .summary-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .summary-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .summary-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 420px;
+    }
+
+    .summary-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* =========================================================================
+       KEYBOARD SHORTCUT HINT (DESKTOP ONLY)
+    ========================================================================= */
+    .kbd-footer {
+      display: none;
+      justify-content: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .kbd-footer {
+        display: flex;
+      }
+    }
+
+    kbd {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Navigation & Toggles -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">BQ</div>
+        <span class="brand-title">Board Term Quiz</span>
+      </div>
+
+      <div class="top-controls">
+        <button id="autoNextToggle" class="toggle-chip" type="button" aria-pressed="true" title="Automatically advance when you pick the correct answer">
+          <span class="toggle-dot"></span>
+          Auto-Next
+        </button>
+        <button id="shuffleToggle" class="toggle-chip" type="button" aria-pressed="false" title="Shuffle question and choice order">
+          <span class="toggle-dot"></span>
+          Shuffle
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle Light/Dark theme">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Subject Filter Pills -->
+    <nav id="subjectFilters" class="filter-row" aria-label="Filter by subject"></nav>
+
+    <!-- Progress & First-Try Accuracy -->
+    <section class="stats-bar" aria-label="Quiz progress">
+      <div class="stats-meta">
+        <span id="progressLabel">Question 1 of 9</span>
+        <span id="scoreLabel" class="score-pill">1st-Try: 0 / 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- Active Quiz Card -->
+    <section id="quizCard" class="card" aria-live="polite">
+      <div class="question-header">
+        <span id="subjectTag" class="subject-tag">PIPE</span>
+        <span id="drillBadge" class="drill-badge hidden">Missed Review</span>
+      </div>
+
+      <h1 id="questionText" class="question-text">Loading question...</h1>
+
+      <div id="choicesList" class="choices-list" role="group" aria-label="Answer choices"></div>
+
+      <div id="correctHint" class="hint-text hidden">
+        Tap the correct choice above or press Next to continue
+      </div>
+
+      <!-- Rationalization Panel (revealed on wrong click, or on correct click when Auto-Next is OFF) -->
+      <div id="rationaleCard" class="rationale-card hidden">
+        <h2 class="rationale-title">Rationalization</h2>
+
+        <div class="rationale-correct-box">
+          <div id="rationaleCorrectHeader" class="rationale-correct-header"></div>
+          <p id="rationaleCorrectBody" class="rationale-body"></p>
+        </div>
+
+        <div>
+          <p class="wrong-list-heading">Why the other three choices are wrong:</p>
+          <ul id="rationaleWrongList" class="wrong-list"></ul>
+        </div>
+
+        <button id="nextBtn" class="primary-btn" type="button">Next Question &rarr;</button>
+      </div>
+    </section>
+
+    <!-- Completion Summary Card -->
+    <section id="summaryCard" class="card hidden">
+      <div class="summary-view">
+        <div class="summary-score-ring">
+          <span id="summaryPct" class="summary-pct">0%</span>
+          <span class="summary-sub">1st-Try</span>
+        </div>
+        <h2 id="summaryTitle" class="summary-title">Session Complete!</h2>
+        <p id="summaryDesc" class="summary-desc"></p>
+        <div class="summary-actions">
+          <button id="drillMissedBtn" class="primary-btn hidden" type="button">Drill Missed Only</button>
+          <button id="restartAllBtn" class="secondary-btn" type="button">Restart All</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desktop Keyboard Hints -->
+    <footer class="kbd-footer">
+      <span><kbd>A</kbd>–<kbd>D</kbd> or <kbd>1</kbd>–<kbd>4</kbd> Select</span>
+      <span><kbd>Enter</kbd> / <kbd>Space</kbd> Next</span>
+    </footer>
+  </main>
+
+  <script>
+    /* =========================================================================
+       QUESTION BANK — EASY TO EDIT ON YOUR PC!
+       -------------------------------------------------------------------------
+       HOW TO ADD A NEW QUESTION:
+       Copy one object { ... } below, paste it at the bottom of the array,
+       give it a unique `id`, set `subject` (new subjects automatically appear
+       as filter pills at the top!), fill in `question`, `choices` (A–D),
+       `correct` ("A", "B", "C", or "D"), and `rationales` (A–D).
+    ========================================================================= */
+    const QUESTION_BANK = [
+      // ===================== PIPE / THERMODYNAMICS =====================
+      {
+        id: "pipe-1",
+        subject: "PIPE",
+        question: "What thermodynamic process occurs reversibly and adiabatically, resulting in constant entropy throughout the process?",
+        choices: {
+          A: "Isenthalpic process",
+          B: "Isentropic process",
+          C: "Isochoric process",
+          D: "Polytropic process"
+        },
+        correct: "B",
+        rationales: {
+          A: "An isenthalpic process occurs at constant enthalpy (e.g., an ideal throttling valve) and is inherently irreversible, so entropy increases.",
+          B: "An isentropic process is both reversible and adiabatic (no heat transfer and no friction/irreversibilities), which keeps entropy constant (Δs = 0).",
+          C: "An isochoric (isometric) process occurs at constant volume, not necessarily at constant entropy.",
+          D: "A polytropic process follows pV^n = C and generally involves heat transfer, so entropy is not constant unless n = k and the process is reversible."
+        }
+      },
+      {
+        id: "pipe-2",
+        subject: "PIPE",
+        question: "In a pure substance phase diagram, what is the unique temperature and pressure at which the solid, liquid, and vapor phases coexist in equilibrium?",
+        choices: {
+          A: "Critical point",
+          B: "Saturation point",
+          C: "Triple point",
+          D: "Dew point"
+        },
+        correct: "C",
+        rationales: {
+          A: "The critical point is the highest temperature and pressure at which distinct liquid and vapor phases can coexist; above it lies a supercritical fluid.",
+          B: "A saturation point is any state where a phase change begins or ends (e.g., boiling or condensing) between just two phases.",
+          C: "The triple point is the exact temperature and pressure where all three phases—solid, liquid, and gas—coexist in thermodynamic equilibrium (for water, 0.01 °C and 0.6117 kPa).",
+          D: "The dew point is the temperature at which water vapor in moist air begins to condense into liquid at constant pressure."
+        }
+      },
+      {
+        id: "pipe-3",
+        subject: "PIPE",
+        question: "What phenomenon occurs in a centrifugal pump when the local fluid pressure drops below its vapor pressure, forming vapor bubbles that violently collapse in higher-pressure regions?",
+        choices: {
+          A: "Water hammer",
+          B: "Cavitation",
+          C: "Surging",
+          D: "Air binding"
+        },
+        correct: "B",
+        rationales: {
+          A: "Water hammer is a pressure surge caused by the sudden stoppage or rapid change in velocity of a fluid in a pipeline (e.g., slamming a valve shut).",
+          B: "Cavitation occurs when local static pressure falls below the liquid's vapor pressure (insufficient NPSH), forming vapor bubbles that implode on the impeller and cause pitting, noise, and efficiency loss.",
+          C: "Surging is an unstable, periodic flow reversal and pressure oscillation typically seen in centrifugal compressors operating below their minimum stable flow rate.",
+          D: "Air binding happens when trapped air or non-condensable gas collects inside a pump casing or high point in piping, blocking liquid flow."
+        }
+      },
+
+      // ===================== ENGINEERING MATH =====================
+      {
+        id: "math-1",
+        subject: "Math",
+        question: "What is the point on a curve where the concavity changes from concave upward to concave downward (or vice versa)?",
+        choices: {
+          A: "Inflection point",
+          B: "Critical point",
+          C: "Saddle point",
+          D: "Stationary point"
+        },
+        correct: "A",
+        rationales: {
+          A: "An inflection point is a point on a smooth curve where the sign of the second derivative changes, meaning the curve switches concavity.",
+          B: "A critical point is where the first derivative is zero or undefined; it may be a local extremum without any change in concavity.",
+          C: "A saddle point is a point on a multivariable surface where partial derivatives are zero, yet it is a maximum along one direction and a minimum along another.",
+          D: "A stationary point is simply any point where the first derivative equals zero (horizontal tangent), which is usually a local max or min."
+        }
+      },
+      {
+        id: "math-2",
+        subject: "Math",
+        question: "In differential geometry, what is the circle that best approximates a plane curve at a given point, sharing the same tangent and curvature?",
+        choices: {
+          A: "Involute",
+          B: "Evolute",
+          C: "Osculating circle",
+          D: "Circumcircle"
+        },
+        correct: "C",
+        rationales: {
+          A: "An involute is a curve traced by the end of a taut string unwinding from another curve (widely used for gear tooth profiles), not a circle.",
+          B: "An evolute is the locus of all centers of curvature of a given curve, not the approximating circle itself.",
+          C: "The osculating circle (circle of curvature) is tangent to the curve at a point and has a radius equal to the curve's radius of curvature at that exact point.",
+          D: "A circumcircle is a circle that passes through all the vertices of a polygon (such as a triangle), unrelated to local curve approximation."
+        }
+      },
+      {
+        id: "math-3",
+        subject: "Math",
+        question: "In linear algebra, what is a square matrix called if its determinant is equal to zero, meaning it has no inverse?",
+        choices: {
+          A: "Orthogonal matrix",
+          B: "Identity matrix",
+          C: "Singular matrix",
+          D: "Symmetric matrix"
+        },
+        correct: "C",
+        rationales: {
+          A: "An orthogonal matrix has a transpose equal to its inverse (A^T = A^-1) and always has a determinant of +1 or -1, so it is always invertible.",
+          B: "An identity matrix has 1s on the main diagonal and 0s elsewhere; its determinant is 1 and it is its own inverse.",
+          C: "A singular (or degenerate) matrix has a determinant of zero, indicating linearly dependent rows/columns and the absence of a matrix inverse.",
+          D: "A symmetric matrix equals its own transpose (A = A^T), which can be either invertible or singular depending on its entries."
+        }
+      },
+
+      // ===================== MACHINE DESIGN =====================
+      {
+        id: "md-1",
+        subject: "MD",
+        question: "What is the maximum completely reversed bending stress that a ferrous metal (like steel) can withstand for an infinite number of load cycles without fatigue failure?",
+        choices: {
+          A: "Proportional limit",
+          B: "Yield strength",
+          C: "Endurance limit",
+          D: "Ultimate tensile strength"
+        },
+        correct: "C",
+        rationales: {
+          A: "The proportional limit is the highest stress at which stress remains directly proportional to strain (Hooke's law) under static loading.",
+          B: "Yield strength is the static stress at which a material begins to deform plastically (permanently), not a cyclic fatigue threshold.",
+          C: "The endurance limit (fatigue limit) is the stress amplitude below which ferrous alloys can endure theoretically infinite stress reversals without failing by fatigue.",
+          D: "Ultimate tensile strength is the maximum engineering stress a material can sustain under a single static tension test before necking and fracture."
+        }
+      },
+      {
+        id: "md-2",
+        subject: "MD",
+        question: "In spur gear terminology, what is the radial distance from the pitch circle to the top land (outermost tip) of a gear tooth?",
+        choices: {
+          A: "Dedendum",
+          B: "Addendum",
+          C: "Clearance",
+          D: "Backlash"
+        },
+        correct: "B",
+        rationales: {
+          A: "Dedendum is the radial distance from the pitch circle inward to the root circle (bottom of the tooth space).",
+          B: "Addendum is the radial height of a gear tooth extending outward from the pitch circle to the addendum circle (top land).",
+          C: "Clearance is the radial gap between the top land of one mating gear tooth and the bottom land of the mating gear (dedendum minus addendum).",
+          D: "Backlash is the tangential play or gap between the width of a tooth space and the thickness of the engaging tooth measured on the pitch circle."
+        }
+      },
+      {
+        id: "md-3",
+        subject: "MD",
+        question: "What is the slow, progressive, permanent deformation of a metal subjected to a constant stress at elevated temperatures over a long period of time?",
+        choices: {
+          A: "Creep",
+          B: "Strain hardening",
+          C: "Fretting",
+          D: "Annealing"
+        },
+        correct: "A",
+        rationales: {
+          A: "Creep is time-dependent plastic deformation under a sustained load—even below the yield strength—typically occurring at high temperatures (e.g., turbine blades and boiler tubes).",
+          B: "Strain hardening (work hardening) is the strengthening of a metal by plastic deformation at low temperatures, which increases dislocation density.",
+          C: "Fretting is wear and surface corrosion caused by very small-amplitude oscillatory slip between two tightly clamped contacting surfaces.",
+          D: "Annealing is a controlled heat-treatment process used to soften a metal, relieve internal stresses, and improve ductility."
+        }
+      }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE
+    ========================================================================= */
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      selectedSubject: "All",
+      autoNext: true,
+      shuffle: false,
+      isDrillMissedMode: false,
+
+      // Session tracking
+      deck: [],              // Prepared array of question objects (possibly shuffled)
+      currentIndex: 0,
+      firstTryCorrect: 0,
+      answeredCount: 0,      // Questions completed so far in this session
+      missedIds: new Set(),  // Original IDs missed on first attempt
+      hasAttemptedCurrent: false,
+      currentResolved: false,
+      autoAdvanceTimer: null
+    };
+
+    /* =========================================================================
+       DOM REFERENCES
+    ========================================================================= */
+    const els = {
+      autoNextToggle: document.getElementById("autoNextToggle"),
+      shuffleToggle: document.getElementById("shuffleToggle"),
+      themeToggle: document.getElementById("themeToggle"),
+      subjectFilters: document.getElementById("subjectFilters"),
+      progressLabel: document.getElementById("progressLabel"),
+      scoreLabel: document.getElementById("scoreLabel"),
+      progressFill: document.getElementById("progressFill"),
+      quizCard: document.getElementById("quizCard"),
+      subjectTag: document.getElementById("subjectTag"),
+      drillBadge: document.getElementById("drillBadge"),
+      questionText: document.getElementById("questionText"),
+      choicesList: document.getElementById("choicesList"),
+      correctHint: document.getElementById("correctHint"),
+      rationaleCard: document.getElementById("rationaleCard"),
+      rationaleCorrectHeader: document.getElementById("rationaleCorrectHeader"),
+      rationaleCorrectBody: document.getElementById("rationaleCorrectBody"),
+      rationaleWrongList: document.getElementById("rationaleWrongList"),
+      nextBtn: document.getElementById("nextBtn"),
+      summaryCard: document.getElementById("summaryCard"),
+      summaryPct: document.getElementById("summaryPct"),
+      summaryTitle: document.getElementById("summaryTitle"),
+      summaryDesc: document.getElementById("summaryDesc"),
+      drillMissedBtn: document.getElementById("drillMissedBtn"),
+      restartAllBtn: document.getElementById("restartAllBtn")
+    };
+
+    /* =========================================================================
+       SAFE STORAGE & THEME MANAGEMENT
+    ========================================================================= */
+    function safeStorageGet(key) {
+      try { return window.localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function safeStorageSet(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (_) { /* ignore */ }
+    }
+
+    function initTheme() {
+      const saved = safeStorageGet("bq_theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = saved || (prefersDark ? "dark" : "light");
+      applyTheme(theme);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      els.themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+      els.themeToggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      safeStorageSet("bq_theme", theme);
+    }
+
+    /* =========================================================================
+       UTILITIES: SHUFFLING WITH SAFE RATIONALE MAPPING
+    ========================================================================= */
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Prepares a question for the active session.
+     * If shuffle is ON, shuffles the 4 choices and remaps `choices`, `rationales`,
+     * and `correct` to the new displayed letters A-D so explanations always match.
+     */
+    function prepareQuestion(q, shouldShuffleChoices) {
+      if (!shouldShuffleChoices) {
+        return {
+          ...q,
+          choices: { ...q.choices },
+          rationales: { ...q.rationales }
+        };
+      }
+
+      const entries = LETTERS.map((origLetter) => ({
+        origLetter,
+        text: q.choices[origLetter],
+        rationale: q.rationales[origLetter],
+        isCorrect: origLetter === q.correct
+      }));
+
+      const shuffled = fisherYatesShuffle(entries);
+      const newChoices = {};
+      const newRationales = {};
+      let newCorrect = "A";
+
+      shuffled.forEach((item, idx) => {
+        const displayLetter = LETTERS[idx];
+        newChoices[displayLetter] = item.text;
+        newRationales[displayLetter] = item.rationale;
+        if (item.isCorrect) newCorrect = displayLetter;
+      });
+
+      return {
+        id: q.id,
+        subject: q.subject,
+        question: q.question,
+        choices: newChoices,
+        correct: newCorrect,
+        rationales: newRationales
+      };
+    }
+
+    /* =========================================================================
+       SUBJECT FILTER PILLS (DYNAMIC)
+    ========================================================================= */
+    function renderSubjectFilters() {
+      const subjects = ["All", ...new Set(QUESTION_BANK.map((q) => q.subject))];
+      els.subjectFilters.innerHTML = "";
+
+      subjects.forEach((subj) => {
+        const count = subj === "All"
+          ? QUESTION_BANK.length
+          : QUESTION_BANK.filter((q) => q.subject === subj).length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-pill" + (state.selectedSubject === subj ? " active" : "");
+        btn.textContent = `${subj} (${count})`;
+        btn.addEventListener("click", () => {
+          state.selectedSubject = subj;
+          state.isDrillMissedMode = false;
+          renderSubjectFilters();
+          startSession();
+        });
+        els.subjectFilters.appendChild(btn);
+      });
+    }
+
+    /* =========================================================================
+       SESSION LIFECYCLE
+    ========================================================================= */
+    function clearAutoTimer() {
+      if (state.autoAdvanceTimer) {
+        clearTimeout(state.autoAdvanceTimer);
+        state.autoAdvanceTimer = null;
+      }
+    }
+
+    function startSession(onlyMissedIds = null) {
+      clearAutoTimer();
+
+      let basePool = state.selectedSubject === "All"
+        ? QUESTION_BANK
+        : QUESTION_BANK.filter((q) => q.subject === state.selectedSubject);
+
+      if (onlyMissedIds && onlyMissedIds.size > 0) {
+        basePool = basePool.filter((q) => onlyMissedIds.has(q.id));
+        state.isDrillMissedMode = true;
+      } else {
+        state.isDrillMissedMode = false;
+      }
+
+      const ordered = state.shuffle ? fisherYatesShuffle(basePool) : [...basePool];
+      state.deck = ordered.map((q) => prepareQuestion(q, state.shuffle));
+      state.currentIndex = 0;
+      state.firstTryCorrect = 0;
+      state.answeredCount = 0;
+      state.missedIds = new Set();
+
+      els.summaryCard.classList.add("hidden");
+      els.quizCard.classList.remove("hidden");
+
+      renderCurrentQuestion();
+    }
+
+    function updateStatsUI() {
+      const total = state.deck.length;
+      const currentNum = Math.min(state.currentIndex + 1, total);
+      els.progressLabel.textContent = total > 0
+        ? `Question ${currentNum} of ${total}`
+        : "No questions";
+
+      els.scoreLabel.textContent = `1st-Try: ${state.firstTryCorrect} / ${state.answeredCount}`;
+
+      const pct = total > 0 ? (state.answeredCount / total) * 100 : 0;
+      els.progressFill.style.width = `${pct}%`;
+    }
+
+    function renderCurrentQuestion() {
+      clearAutoTimer();
+      state.hasAttemptedCurrent = false;
+      state.currentResolved = false;
+
+      if (state.currentIndex >= state.deck.length) {
+        renderSummary();
+        return;
+      }
+
+      const q = state.deck[state.currentIndex];
+      updateStatsUI();
+
+      els.subjectTag.textContent = q.subject;
+      els.drillBadge.classList.toggle("hidden", !state.isDrillMissedMode);
+      els.questionText.textContent = q.question;
+
+      // Reset rationalization & hint
+      els.rationaleCard.classList.add("hidden");
+      els.correctHint.classList.add("hidden");
+
+      // Build 4 choice buttons
+      els.choicesList.innerHTML = "";
+      LETTERS.forEach((letter) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.dataset.letter = letter;
+        btn.innerHTML = `
+          <span class="choice-letter">${letter}</span>
+          <span class="choice-label"></span>
+          <span class="choice-status" aria-hidden="true"></span>
+        `;
+        btn.querySelector(".choice-label").textContent = q.choices[letter];
+        btn.addEventListener("click", () => handleChoiceClick(letter, btn));
+        els.choicesList.appendChild(btn);
+      });
+    }
+
+    /* =========================================================================
+       CORE QUIZ INTERACTION
+    ========================================================================= */
+    function handleChoiceClick(letter, btnEl) {
+      if (state.currentResolved) return;
+
+      const q = state.deck[state.currentIndex];
+      const isCorrect = letter === q.correct;
+
+      // Track first-attempt accuracy on the very first click for this question
+      if (!state.hasAttemptedCurrent) {
+        state.hasAttemptedCurrent = true;
+        state.answeredCount += 1;
+        if (isCorrect) {
+          state.firstTryCorrect += 1;
+        } else {
+          state.missedIds.add(q.id);
+        }
+        updateStatsUI();
+      }
+
+      if (isCorrect) {
+        state.currentResolved = true;
+        btnEl.classList.remove("hint-correct");
+        btnEl.classList.add("is-correct");
+        btnEl.querySelector(".choice-status").textContent = "✓";
+
+        // Disable all choice buttons so user can't double-trigger
+        els.choicesList.querySelectorAll(".choice-btn").forEach((b) => {
+          b.disabled = true;
+        });
+        els.correctHint.classList.add("hidden");
+
+        // If Auto-Next is ON (or if they already saw the rationalization after a wrong click), advance smoothly
+        const rationaleAlreadyOpen = !els.rationaleCard.classList.contains("hidden");
+        if (state.autoNext || rationaleAlreadyOpen) {
+          state.autoAdvanceTimer = setTimeout(() => {
+            advanceToNext();
+          }, 450);
+        } else {
+          // Auto-Next is OFF and they got it right on the first try: show rationalization
+          showRationalization(q);
+        }
+      } else {
+        // Wrong choice clicked: mark red, disable only this button, reveal rationalization
+        btnEl.classList.add("is-wrong");
+        btnEl.disabled = true;
+        btnEl.querySelector(".choice-status").textContent = "✕";
+
+        // Subtle dashed green border on the correct choice so they can also tap it to continue
+        const correctBtn = els.choicesList.querySelector(`.choice-btn[data-letter="${q.correct}"]`);
+        if (correctBtn) {
+          correctBtn.classList.add("hint-correct");
+        }
+
+        els.correctHint.classList.remove("hidden");
+        showRationalization(q);
+      }
+    }
+
+    function showRationalization(q) {
+      const correctLetter = q.correct;
+      const correctTerm = q.choices[correctLetter];
+
+      els.rationaleCorrectHeader.textContent = `✓ Correct: ${correctLetter}. ${correctTerm}`;
+      els.rationaleCorrectBody.textContent = q.rationales[correctLetter];
+
+      els.rationaleWrongList.innerHTML = "";
+      LETTERS.filter((l) => l !== correctLetter).forEach((l) => {
+        const li = document.createElement("li");
+        li.className = "wrong-item";
+
+        const header = document.createElement("div");
+        header.className = "wrong-item-header";
+        header.innerHTML = `<span class="wrong-item-letter">✕ ${l}.</span>`;
+        header.appendChild(document.createTextNode(q.choices[l]));
+
+        const desc = document.createElement("p");
+        desc.className = "wrong-item-desc";
+        desc.textContent = q.rationales[l];
+
+        li.appendChild(header);
+        li.appendChild(desc);
+        els.rationaleWrongList.appendChild(li);
+      });
+
+      const isLast = state.currentIndex === state.deck.length - 1;
+      els.nextBtn.innerHTML = isLast ? "View Results &rarr;" : "Next Question &rarr;";
+      els.rationaleCard.classList.remove("hidden");
+    }
+
+    function advanceToNext() {
+      clearAutoTimer();
+      state.currentIndex += 1;
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================================
+       COMPLETION SUMMARY SCREEN
+    ========================================================================= */
+    function renderSummary() {
+      updateStatsUI();
+      els.quizCard.classList.add("hidden");
+      els.summaryCard.classList.remove("hidden");
+
+      const total = state.deck.length;
+      const pct = total > 0 ? Math.round((state.firstTryCorrect / total) * 100) : 0;
+      const missedCount = state.missedIds.size;
+
+      els.summaryPct.textContent = `${pct}%`;
+      els.summaryTitle.textContent = pct === 100 ? "Perfect Score!" : "Session Complete!";
+      els.summaryDesc.textContent = missedCount === 0
+        ? `You nailed all ${total} questions on the first try. Solid mastery!`
+        : `You got ${state.firstTryCorrect} out of ${total} right on the first try, and missed ${missedCount}.`;
+
+      if (missedCount > 0) {
+        els.drillMissedBtn.textContent = `Drill Missed Only (${missedCount})`;
+        els.drillMissedBtn.classList.remove("hidden");
+      } else {
+        els.drillMissedBtn.classList.add("hidden");
+      }
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & KEYBOARD SHORTCUTS (PC STUDYING)
+    ========================================================================= */
+    els.autoNextToggle.addEventListener("click", () => {
+      state.autoNext = !state.autoNext;
+      els.autoNextToggle.setAttribute("aria-pressed", String(state.autoNext));
+    });
+
+    els.shuffleToggle.addEventListener("click", () => {
+      state.shuffle = !state.shuffle;
+      els.shuffleToggle.setAttribute("aria-pressed", String(state.shuffle));
+      startSession();
+    });
+
+    els.themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    els.nextBtn.addEventListener("click", () => {
+      advanceToNext();
+    });
+
+    els.drillMissedBtn.addEventListener("click", () => {
+      const missedCopy = new Set(state.missedIds);
+      startSession(missedCopy);
+    });
+
+    els.restartAllBtn.addEventListener("click", () => {
+      startSession();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      // Ignore if summary screen is showing
+      if (!els.summaryCard.classList.contains("hidden")) {
+        if (e.key === "Enter") {
+          if (!els.drillMissedBtn.classList.contains("hidden")) {
+            els.drillMissedBtn.click();
+          } else {
+            els.restartAllBtn.click();
+          }
+        }
+        return;
+      }
+
+      const key = e.key.toUpperCase();
+      const keyMap = { "1": "A", "2": "B", "3": "C", "4": "D", A: "A", B: "B", C: "C", D: "D" };
+
+      if (keyMap[key]) {
+        const targetBtn = els.choicesList.querySelector(`.choice-btn[data-letter="${keyMap[key]}"]`);
+        if (targetBtn && !targetBtn.disabled) {
+          targetBtn.click();
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (!els.rationaleCard.classList.contains("hidden")) {
+          e.preventDefault();
+          advanceToNext();
+        }
+      }
+    });
+
+    /* =========================================================================
+       BOOTSTRAP
+    ========================================================================= */
+    initTheme();
+    renderSubjectFilters();
+    startSession();
+  </script>
+</body>
+</html>
